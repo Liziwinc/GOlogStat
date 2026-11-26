@@ -43,21 +43,20 @@ func main() {
 	broken := 0
 	for scanner.Scan() {
 		line := scanner.Text()
-		// fmt.Println(line)
-		parts := strings.SplitN(line, " ", 3)
-		parts[1] = classifyLine(line)
-		fmt.Println(parts)
-		if parts[1] != "BROKEN"{
+		can := classifyLine(line) 
+		if (can != "BROKEN") {
+			parts := strings.SplitN(line, " ", 3)
 			level[parts[1]]++
+			parts[1] = can
+			if parts[1] == "ERROR" {
+			mapError[parts[2]]++
+		}
 		} else {
 			broken++
 		}
-		if parts[1] == "ERROR" {
-			mapError[parts[2]]++
-		}
 	}
 	
-	if scanner.Err(); err != nil {
+	if err := scanner.Err(); err != nil {
 		panic(err)
 	}
 
@@ -84,6 +83,5 @@ func main() {
 		fmt.Println(i, mapError[i])
 	}
 
-	fmt.Println("BROKEN  ", broken)
-
+	fmt.Println("BROKEN ", broken)
 }
