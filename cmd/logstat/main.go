@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func classifyLine(line string)string{
+func classifyLine(line string) string {
 	fields := strings.Fields(line)
 
 	if len(fields) < 3 {
@@ -21,14 +21,14 @@ func classifyLine(line string)string{
 	if _, err := time.Parse(time.RFC3339, fields[0]); err != nil {
 		return "BROKEN"
 	}
-
-	level := fields[1]
-	switch level{
-	case "INFO", "ERROR", "WARN", "DEBUG":
-		return level
-	default:
-		return "UNKNOWN"
-	}
+	return fields[1]
+	// level := fields[1]
+	// switch level{
+	// case "INFO", "ERROR", "WARN", "DEBUG":
+	// 	return level
+	// default:
+	// 	return "UNKNOWN"
+	// }
 }
 
 func main() {
@@ -43,19 +43,18 @@ func main() {
 	broken := 0
 	for scanner.Scan() {
 		line := scanner.Text()
-		can := classifyLine(line) 
-		if (can != "BROKEN") {
+		can := classifyLine(line)
+		if can != "BROKEN" {
 			parts := strings.SplitN(line, " ", 3)
-			level[parts[1]]++
-			parts[1] = can
+			level[can]++
 			if parts[1] == "ERROR" {
-			mapError[parts[2]]++
-		}
+				mapError[parts[2]]++
+			}
 		} else {
 			broken++
 		}
 	}
-	
+
 	if err := scanner.Err(); err != nil {
 		panic(err)
 	}
@@ -81,7 +80,7 @@ func main() {
 		return cmp.Compare(a, b)
 	})
 	fmt.Println("=====TOP 3 ERRORS=====")
-	for _, i := range slErrors[:min(3,len(slErrors))]{
+	for _, i := range slErrors[:min(3, len(slErrors))] {
 		fmt.Println(i, mapError[i])
 	}
 
