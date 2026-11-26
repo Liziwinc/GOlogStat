@@ -67,6 +67,8 @@ func main() {
 		}
 		return cmp.Compare(a, b)
 	})
+
+	fmt.Println("=====LEVEL/COUNT=====")
 	for _, i := range sl {
 		fmt.Println(i, level[i])
 	}
@@ -78,10 +80,11 @@ func main() {
 		}
 		return cmp.Compare(a, b)
 	})
-
-	for _, i := range slErrors { //TODO: сделать сортировку и топ 3 выводить
+	fmt.Println("=====TOP 3 ERRORS=====")
+	for _, i := range slErrors[:min(3,len(slErrors))]{
 		fmt.Println(i, mapError[i])
 	}
 
+	fmt.Println("=====BROKEN=====")
 	fmt.Println("BROKEN ", broken)
 }
