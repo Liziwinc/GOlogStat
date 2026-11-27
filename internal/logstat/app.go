@@ -12,23 +12,25 @@ import (
 )
 
 
-func ClassifyLine(line string) string {
-	fields := strings.Fields(line) //TODO надо вынести в отдельную функцию
+func PrepareLine(line string) (string, []string) {
+	fields := strings.Fields(line) 
 
 	if len(fields) < 3 {
-		return "BROKEN"
+		return "BROKEN", fields
 	}
 
 	if _, err := time.Parse(time.RFC3339, fields[0]); err != nil {
-		return "BROKEN"
+		return "BROKEN", fields
 	}
-	// return fields[1]
+	newLine := fields[1:2]
+	newLine = append(newLine, strings.Join(fields[2:]," "))
+
 	level := fields[1]
 	switch level {
 	case "INFO", "ERROR", "WARN", "DEBUG":
-		return level
+		return level, newLine
 	default:
-		return "UNKNOWN"
+		return "UNKNOWN", newLine
 	}
 }
 
@@ -51,12 +53,11 @@ func ScanFile(file *os.File) (map[string]int, map[string]int, int) {
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
-		can := ClassifyLine(line)
+		can,parts := PrepareLine(line)
 		if can != "BROKEN" {
-			parts := strings.SplitN(line, " ", 3)
 			LevelTypeMap[can]++
-			if parts[1] == "ERROR" {
-				ErrorsMsgMap[parts[2]]++
+			if parts[0] == "ERROR" {
+				ErrorsMsgMap[parts[1]]++
 			}
 		} else {
 			broken++
