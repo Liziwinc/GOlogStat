@@ -10,20 +10,21 @@ import (
 	"strings"
 	"time"
 )
+//TODO add ErrorsChek
+func PrepareLine(line string) (string, []string) { 
+	fields := strings.Fields(line)
 
-
-func PrepareLine(line string) (string, []string) {
-	fields := strings.Fields(line) 
-
-	if len(fields) < 3 {
+	if len(fields) < 3 && len(fields) > 1 {
 		return "BROKEN", fields
+	} else if len(fields) < 1 {
+		return "NULL", fields
 	}
 
 	if _, err := time.Parse(time.RFC3339, fields[0]); err != nil {
 		return "BROKEN", fields
 	}
 	newLine := fields[1:2]
-	newLine = append(newLine, strings.Join(fields[2:]," "))
+	newLine = append(newLine, strings.Join(fields[2:], " "))
 
 	level := fields[1]
 	switch level {
@@ -53,7 +54,7 @@ func ScanFile(file *os.File) (map[string]int, map[string]int, int) {
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
-		can,parts := PrepareLine(line)
+		can, parts := PrepareLine(line)
 		if can != "BROKEN" {
 			LevelTypeMap[can]++
 			if parts[0] == "ERROR" {
@@ -64,7 +65,7 @@ func ScanFile(file *os.File) (map[string]int, map[string]int, int) {
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		panic(err)
+		panic(err)//TODO fix Errors
 	}
 	return LevelTypeMap, ErrorsMsgMap, broken
 }

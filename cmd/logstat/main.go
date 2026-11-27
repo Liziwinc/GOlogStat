@@ -8,13 +8,13 @@ import (
 )
 
 func main() {
-	pathfile :=flag.String("file","./log/logstatus.log","Path to fail")
+	pathfile := flag.String("file", "./log/logstatus.log", "Path to fail")
 	flag.Parse()
 	file, err := os.Open(*pathfile)
 	if err != nil {
-		panic(err)
+		panic(err)//TODO fix Errors
 	}
-	defer file.Close()
+	defer file.Close()//TODO fix Errors
 
 	LevelTypeMap, ErrorsMsgMap, broken := logstat.ScanFile(file)
 
