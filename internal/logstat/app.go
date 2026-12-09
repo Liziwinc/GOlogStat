@@ -20,36 +20,36 @@ const (
 	invalidLevel
 )
 
-type lineResult struct {
+type LineResult struct {
 	Kind    Kind
 	Level   string
 	Message string
 }
 
-func PrepareLine(line string) lineResult {
+func PrepareLine(line string) LineResult {
 	fields := strings.Fields(line)
 
 	if len(fields) == 0 {
-		return lineResult{Kind: spaceLine}
+		return LineResult{Kind: spaceLine}
 	}
 
 	if len(fields) < 3 {
-		return lineResult{Kind: brokenLine}
+		return LineResult{Kind: brokenLine}
 	}
 
 	if _, err := time.Parse(time.RFC3339, fields[0]); err != nil {
-		return lineResult{Kind: brokenLine}
+		return LineResult{Kind: brokenLine}
 	}
 
 	switch fields[1] {
 	case "INFO", "ERROR", "WARN", "DEBUG":
-		return lineResult{
+		return LineResult{
 			Kind:    correctLine,
 			Level:   fields[1],
 			Message: strings.Join(fields[2:], " "),
 		}
 	default:
-		return lineResult{Kind: invalidLevel}
+		return LineResult{Kind: invalidLevel}
 	}
 }
 
@@ -64,26 +64,25 @@ func MapToSortSlice(m map[string]int) []string {
 	return arr
 }
 
-type Result struct{
-	LevelType map[string]int
+type Result struct {
+	LevelType    map[string]int
 	MessageError map[string]int
-	BrokenCount int
+	BrokenCount  int
 }
 
 func ScanFile(file io.Reader) (Result, error) {
-	LevelTypeMap := make(map[string]int)
-	ErrorsMsgMap := make(map[string]int)
+	levelTypeMap := make(map[string]int)
+	errorsMsgMap := make(map[string]int)
 	broken := 0
-	
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
 		res := PrepareLine(line)
 		if res.Kind == correctLine {
-			LevelTypeMap[res.Level]++
+			levelTypeMap[res.Level]++
 			if res.Level == "ERROR" {
-				ErrorsMsgMap[res.Message]++
+				errorsMsgMap[res.Message]++
 			}
 		} else {
 			broken++
@@ -95,9 +94,9 @@ func ScanFile(file io.Reader) (Result, error) {
 	}
 
 	return Result{
-		LevelType: LevelTypeMap,
-		MessageError: ErrorsMsgMap,
-		BrokenCount: broken,
+		LevelType:    levelTypeMap,
+		MessageError: errorsMsgMap,
+		BrokenCount:  broken,
 	}, nil
 }
 
