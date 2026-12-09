@@ -4,8 +4,8 @@ import (
 	"bufio"
 	"cmp"
 	"fmt"
+	"io"
 	"maps"
-	"os"
 	"slices"
 	"strings"
 	"time"
@@ -64,10 +64,17 @@ func MapToSortSlice(m map[string]int) []string {
 	return arr
 }
 
-func ScanFile(file *os.File) (map[string]int, map[string]int, int) {
+type Result struct{
+	LevelType map[string]int
+	MessageError map[string]int
+	BrokenCount int
+}
+
+func ScanFile(file io.Reader) (Result, error) {
 	LevelTypeMap := make(map[string]int)
 	ErrorsMsgMap := make(map[string]int)
 	broken := 0
+	
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
@@ -82,10 +89,16 @@ func ScanFile(file *os.File) (map[string]int, map[string]int, int) {
 			broken++
 		}
 	}
+
 	if err := scanner.Err(); err != nil {
-		panic(err)
+		return Result{}, fmt.Errorf("scan log: %w", err)
 	}
-	return LevelTypeMap, ErrorsMsgMap, broken
+
+	return Result{
+		LevelType: LevelTypeMap,
+		MessageError: ErrorsMsgMap,
+		BrokenCount: broken,
+	}, nil
 }
 
 func PrintSortedMap(sortedSliceOfKeys []string, mapToPrint map[string]int) {

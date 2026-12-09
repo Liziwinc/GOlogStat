@@ -12,19 +12,19 @@ func main() {
 	flag.Parse()
 	file, err := os.Open(*pathfile)
 	if err != nil {
-		panic(err) //TODO fix Errors
+		panic(err)
 	}
-	defer file.Close() //TODO fix Errors
+	defer file.Close()
 
-	LevelTypeMap, ErrorsMsgMap, broken := logstat.ScanFile(file)
+	res,err := logstat.ScanFile(file)
 
 	fmt.Println("=====LEVEL/COUNT=====")
-	logstat.PrintSortedMap(logstat.MapToSortSlice(LevelTypeMap), LevelTypeMap)
+	logstat.PrintSortedMap(logstat.MapToSortSlice(res.LevelType), res.LevelType)
 
 	fmt.Println("=====TOP 3 ERRORS=====")
-	msgArrayOfErrors := logstat.MapToSortSlice(ErrorsMsgMap)
-	logstat.PrintSortedMap(msgArrayOfErrors[:min(3, len(msgArrayOfErrors))], ErrorsMsgMap)
+	msgArrayOfErrors := logstat.MapToSortSlice(res.MessageError)
+	logstat.PrintSortedMap(msgArrayOfErrors[:min(3, len(msgArrayOfErrors))], res.MessageError)
 
 	fmt.Println("=====BROKEN=====")
-	fmt.Println("BROKEN ", broken)
+	fmt.Println("BROKEN ", res.BrokenCount)
 }
