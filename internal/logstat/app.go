@@ -11,25 +11,45 @@ import (
 	"time"
 )
 
-func PrepareLine(line string) (string, []string) { 
-	fields := strings.Fields(line) 
+type Kind uint8
+
+const (
+	spaceLine Kind = iota
+	correctLine
+	brokenLine
+	invalidLevel
+)
+
+type lineResult struct {
+	Kind    Kind
+	Level   string
+	Message string
+}
+
+func PrepareLine(line string) lineResult {
+	fields := strings.Fields(line)
+
+	if len(fields) == 0 {
+		return lineResult{Kind: spaceLine}
+	}
 
 	if len(fields) < 3 {
-		return "BROKEN", fields
-	} 
+		return lineResult{Kind: brokenLine}
+	}
 
 	if _, err := time.Parse(time.RFC3339, fields[0]); err != nil {
-		return "BROKEN", fields
+		return lineResult{Kind: brokenLine}
 	}
-	newLine := fields[1:2] 
-	newLine = append(newLine, strings.Join(fields[2:], " "))
 
-	level := fields[1]
-	switch level {
+	switch fields[1] {
 	case "INFO", "ERROR", "WARN", "DEBUG":
-		return level, newLine
+		return lineResult{
+			Kind:    correctLine,
+			Level:   fields[1],
+			Message: strings.Join(fields[2:], " "),
+		}
 	default:
-		return "UNKNOWN", newLine
+		return lineResult{Kind: invalidLevel}
 	}
 }
 
@@ -52,11 +72,11 @@ func ScanFile(file *os.File) (map[string]int, map[string]int, int) {
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
-		can, parts := PrepareLine(line)
-		if can != "BROKEN" { 
-			LevelTypeMap[can]++
-			if parts[0] == "ERROR" {
-				ErrorsMsgMap[parts[1]]++
+		res := PrepareLine(line)
+		if res.Kind == correctLine {
+			LevelTypeMap[res.Level]++
+			if res.Level == "ERROR" {
+				ErrorsMsgMap[res.Message]++
 			}
 		} else {
 			broken++

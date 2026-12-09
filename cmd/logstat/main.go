@@ -12,9 +12,9 @@ func main() {
 	flag.Parse()
 	file, err := os.Open(*pathfile)
 	if err != nil {
-		panic(err)//TODO fix Errors
+		panic(err) //TODO fix Errors
 	}
-	defer file.Close()//TODO fix Errors
+	defer file.Close() //TODO fix Errors
 
 	LevelTypeMap, ErrorsMsgMap, broken := logstat.ScanFile(file)
 
