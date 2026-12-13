@@ -47,7 +47,7 @@ func TestPrepareLine(t *testing.T) {
 			name: "два токена",
 			line: "2026-11-23T10:15:03Z ERROR",
 			want: LineResult{Kind: brokenLine, Level: "", Message: ""},
-		},{
+		}, {
 			name: "три токена",
 			line: "2026-11-23T10:15:03Z ERROR db",
 			want: LineResult{Kind: correctLine, Level: "ERROR", Message: "db"},
@@ -128,5 +128,22 @@ func TestMapToSortSliceTieBreak(t *testing.T) {
 
 	if !slices.Equal(got, want) {
 		t.Errorf("MapToSortSlice(%v) = %v, want %v", input, got, want)
+	}
+}
+
+func TestScanFileEmptyInput(t *testing.T) {
+	got, err := ScanFile(strings.NewReader(""))
+	if err != nil {
+		t.Fatalf("ScanFile(\"\") unexpected error: %v", err)
+	}
+
+	if got.LevelType == nil || len(got.LevelType) != 0 {
+		t.Errorf("LevelType = %#v, want non-nil empty map", got.LevelType)
+	}
+	if got.MessageError == nil || len(got.MessageError) != 0 {
+		t.Errorf("MessageError = %#v, want non-nil empty map", got.MessageError)
+	}
+	if got.BrokenCount != 0 {
+		t.Errorf("BrokenCount = %d, want 0", got.BrokenCount)
 	}
 }
